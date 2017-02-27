@@ -19,12 +19,14 @@ $ git clone https://github.com/visipedia/tfrecords.git
 
 Before we can call the `create()` method in the [create_tfrecords.py](https://github.com/visipedia/tfrecords/tree/master/create_tfrecords.py) we will need to format the CUB data. You can find a script for doing this formatting [here](https://gist.github.com/gvanhorn38/e7f0c1f721bed98e5a837ae6f4b77369). Fire up an ipython terminal and `%cpaste` that script into the terminal. Now we can format the CUB dataset:
 ```python
+# Change these paths to match where you downloaded the CUB dataset 
 cub_dataset_dir = "/media/drive2/datasets/CUB_200_2011"
 cub_image_dir = "/media/drive2/datasets/CUB_200_2011/images"
 
 # we need to create a file containing the size of each image in the dataset. 
 # you only need to do this once. scipy is required for this method. 
-# Alternatively, you can create this file yourself. Each line should have <image_id> <width> <height>
+# Alternatively, you can create this file yourself. 
+# Each line should have <image_id> <width> <height>
 create_image_sizes_file(cub_dataset_dir, cub_image_dir)
 
 train, test = format_dataset(cub_dataset_dir, cub_image_dir)
@@ -37,22 +39,23 @@ We have created three arrays holding train, validation and test data. The number
 
 We can now pass these arrays to the `create()` method:
 ```python
+import os
 from create_tfrecords import create
 
-output_dir = "/media/drive2/tensorflow_datasets/cub/with_1k_val_split/train"
-train_errors = create(dataset=train, dataset_name="train", output_directory=output_dir,
+# Change this path
+dataset_dir = "/media/drive2/tensorflow_datasets/cub/with_1k_val_split/"
+
+train_errors = create(dataset=train, dataset_name="train", output_directory=dataset_dir,
                       num_shards=10, num_threads=2, shuffle=True)
 
-output_dir = "/media/drive2/tensorflow_datasets/cub/with_1k_val_split/val"
-val_errors = create(dataset=val, dataset_name="val", output_directory=output_dir,
-                    num_shards=4, num_threads=2)
+val_errors = create(dataset=val, dataset_name="val", output_directory=dataset_dir,
+                    num_shards=4, num_threads=2, shuffle=True)
 
-output_dir = "/media/drive2/tensorflow_datasets/cub/with_1k_val_split/test"
-test_errors = create(dataset=test, dataset_name="test", output_directory=output_dir,
-                     num_shards=10, num_threads=2)
+test_errors = create(dataset=test, dataset_name="test", output_directory=dataset_dir,
+                     num_shards=10, num_threads=2, shuffle=True)
 ```
 
-We now have three directories containing tfrecord files that we can use to train and test a model. 
+We now have a dataset directory containing tfrecord files prefixed with either `train`, `val` or `test` that we can use to train and test a model. 
 
 ## Experiment Directory
 
