@@ -71,9 +71,13 @@ We'll need two configuration files:
  * config_train.yaml: This will contain all the configurations for image augmentation, the optimizer, the learning rate, model regularization, snapshotting the model and a few other things. 
  * config_test.yaml: This will contain only the necessary configurations to test a model. It is essentially a subset of the training configurations with the image augmentations turned off.  
 
-The train configuration file can be found [here](), and the test can be found [here]().
+The train configuration file can be found [here](https://gist.github.com/gvanhorn38/44414ef7a7a9fcada8a3cdb832061a30), and the test can be found [here](https://gist.github.com/gvanhorn38/6d67e4ae41aabcc408a4c7e618b694c2). You should copy these two configuration files and put them into the `cub_image_experiment` directory. I have renamed them config_train.yaml and config_test.yaml respectively. 
 
 ## Data visualization
+
+It is always a good idea to visualize the inputs to the network before starting a long training process. This helps identify problems with the data early on. 
+
+[Install](Home#installing) the tf_classification repo if you haven't done so already. 
 
 ## Warm up training
 
