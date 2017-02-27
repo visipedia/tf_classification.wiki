@@ -2,7 +2,7 @@ TF Classification is a Python project for training and testing classification mo
 
 ## Resources
 * [Preparing Images]()
-* [Tutorials]()
+* [Tutorials](Tutorials)
 
 ## Installing
 
