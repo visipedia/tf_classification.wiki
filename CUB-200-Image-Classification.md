@@ -17,6 +17,41 @@ $ cd ~/code
 $ git clone https://github.com/visipedia/tfrecords.git
 ```
 
+Before we can call the `create()` method in the [create_tfrecords.py](https://github.com/visipedia/tfrecords/tree/master/create_tfrecords.py) we will need to format the CUB data. You can find a script for doing this formatting [here](https://gist.github.com/gvanhorn38/e7f0c1f721bed98e5a837ae6f4b77369). Fire up an ipython terminal and `%cpaste` that script into the terminal. Now we can format the CUB dataset:
+```python
+cub_dataset_dir = "/media/drive2/datasets/CUB_200_2011"
+cub_image_dir = "/media/drive2/datasets/CUB_200_2011/images"
+train, test = format_dataset(cub_dataset_dir, cub_image_dir)
+train, val = create_validation_split(train, images_per_class=5, shuffle=True)
+```
+We have created three arrays holding train, validation and test data. The number of elements in each array should be:
+ * Number of train images: 4994
+ * Number of validation images: 1000
+ * Number of test images: 5794
+
+We can now pass these arrays to the `create()` method:
+```python
+from create_tfrecords import create
+
+output_dir = "/media/drive2/tensorflow_datasets/cub/with_1k_val_split/train"
+train_errors = create(dataset=train, dataset_name="train", output_directory=output_dir,
+                      num_shards=10, num_threads=2, shuffle=True)
+
+output_dir = "/media/drive2/tensorflow_datasets/cub/with_1k_val_split/val"
+val_errors = create(dataset=val, dataset_name="val", output_directory=output_dir,
+                    num_shards=4, num_threads=2)
+
+output_dir = "/media/drive2/tensorflow_datasets/cub/with_1k_val_split/test"
+test_errors = create(dataset=test, dataset_name="test", output_directory=output_dir,
+                     num_shards=10, num_threads=2)
+```
+
+We now have three directories containing tfrecord files that we can use to train and test a model. 
+
+## Experiment Directory
+
+## Configuration Files
+
 ## Data visualization
 
 ## Warm up training
