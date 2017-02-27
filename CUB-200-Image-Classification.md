@@ -68,8 +68,10 @@ We'll store all the experiment files in a directory called `cub_image_experiment
 
 ## Configuration Files
 We'll need two configuration files:
- * config_train.yaml: 
- * config_test.yaml: 
+ * config_train.yaml: This will contain all the configurations for image augmentation, the optimizer, the learning rate, model regularization, snapshotting the model and a few other things. 
+ * config_test.yaml: This will contain only the necessary configurations to test a model. It is essentially a subset of the training configurations with the image augmentations turned off.  
+
+The train configuration file can be found [here](), and the test can be found [here]().
 
 ## Data visualization
 
