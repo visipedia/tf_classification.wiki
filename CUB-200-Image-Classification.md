@@ -21,6 +21,12 @@ Before we can call the `create()` method in the [create_tfrecords.py](https://gi
 ```python
 cub_dataset_dir = "/media/drive2/datasets/CUB_200_2011"
 cub_image_dir = "/media/drive2/datasets/CUB_200_2011/images"
+
+# we need to create a file containing the size of each image in the dataset. 
+# you only need to do this once. scipy is required for this method. 
+# Alternatively, you can create this file yourself. Each line should have <image_id> <width> <height>
+create_image_sizes_file(cub_dataset_dir, cub_image_dir)
+
 train, test = format_dataset(cub_dataset_dir, cub_image_dir)
 train, val = create_validation_split(train, images_per_class=5, shuffle=True)
 ```
