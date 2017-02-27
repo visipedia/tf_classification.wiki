@@ -39,7 +39,6 @@ We have created three arrays holding train, validation and test data. The number
 
 We can now pass these arrays to the `create()` method:
 ```python
-import os
 from create_tfrecords import create
 
 # Change this path
@@ -59,7 +58,18 @@ We now have a dataset directory containing tfrecord files prefixed with either `
 
 ## Experiment Directory
 
+We'll store all the experiment files in a directory called `cub_image_experiment/`. Create the following directory structure:
+* cub_image_experiment/
+  * logdir/
+    * val_summaries/
+    * test_summaries/
+    * finetune/
+      * val_summaries/
+
 ## Configuration Files
+We'll need two configuration files:
+ * config_train.yaml: 
+ * config_test.yaml: 
 
 ## Data visualization
 
