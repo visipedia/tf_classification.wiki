@@ -1,0 +1,1 @@
+This page contains tips for downloading and preparing images prior to creating the tfrecord files. 
