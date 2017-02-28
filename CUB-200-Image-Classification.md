@@ -56,6 +56,11 @@ test_errors = create(dataset=test, dataset_name="test", output_directory=dataset
 
 We now have a dataset directory containing tfrecord files prefixed with either `train`, `val` or `test` that we can use to train and test a model. 
 
+I'll assume that the path to the dataset directory is stored in the `DATASET_DIR` environment variable for the rest of the tutorial. For example:
+```
+$ export DATASET_DIR=/media/drive2/tensorflow_datasets/cub/with_1k_val_split
+``` 
+
 ## Experiment Directory
 
 We'll store all the experiment files in a directory called `cub_image_experiment/`. Create the following directory structure:
@@ -66,20 +71,60 @@ We'll store all the experiment files in a directory called `cub_image_experiment
     * finetune/
       * val_summaries/
 
+I'll assume that the path to `cub_image_experiment` is stored in the `EXPERIMENT_DIR` environment variable for the rest of the tutorial. For example:
+```
+$ export EXPERIMENT_DIR=/media/drive2/tensorflow_experiments/ebird/cub_image_experiment
+```
+
 ## Configuration Files
 We'll need two configuration files:
  * config_train.yaml: This will contain all the configurations for image augmentation, the optimizer, the learning rate, model regularization, snapshotting the model and a few other things. 
  * config_test.yaml: This will contain only the necessary configurations to test a model. It is essentially a subset of the training configurations with the image augmentations turned off.  
 
-The train configuration file can be found [here](https://gist.github.com/gvanhorn38/44414ef7a7a9fcada8a3cdb832061a30), and the test can be found [here](https://gist.github.com/gvanhorn38/6d67e4ae41aabcc408a4c7e618b694c2). You should copy these two configuration files and put them into the `cub_image_experiment` directory. I have renamed them config_train.yaml and config_test.yaml respectively. 
+The train configuration file can be found [here](https://gist.github.com/gvanhorn38/44414ef7a7a9fcada8a3cdb832061a30), and the test can be found [here](https://gist.github.com/gvanhorn38/6d67e4ae41aabcc408a4c7e618b694c2). You should copy these two configuration files and put them into the `cub_image_experiment` directory. I have renamed them config_train.yaml and config_test.yaml respectively. A few important parameters are the following:
+
+| Config Name | Value | Description |
+:----:|:----:|------------|
+NUM_CLASSES | 200 | The number of classes (i.e. bird species) in the CUB dataset. |
+NUM_TRAIN_EXAMPLES | 4994 | The number of training images in our training tfrecords. We need to know this number so that we can calculate how many iterations (i.e. batches) it takes to go through all of them. |
+NUM_TRAIN_ITERATIONS | 20000 | The maximum number of iterations to execute before stopping. |
+BATCH_SIZE | 32 | The number of images to process in one iteration. If you find that your machine is running out of memory then you can make this value smaller (e.g. 16 or 8, etc.). |
+MODEL_NAME | inception_v3 | We are going to use the [Inception V3](http://arxiv.org/abs/1512.00567) architecture as our model. |
+
+I also like to create a file called cmds.txt where I compose the commands for running the different scripts. We'll add commands to this file as we go. 
+
+Your experiment directory should now look like:
+* cub_image_experiment/
+  * logdir/
+    * val_summaries/
+    * test_summaries/
+    * finetune/
+      * val_summaries/
+  * cmds.txt
+  * config_train.yaml
+  * config_test.yaml
 
 ## Data visualization
 
-It is always a good idea to visualize the inputs to the network before starting a long training process. This helps identify problems with the data early on. 
+It is always a good idea to visualize the inputs to the network before starting a long training process. This helps identify problems with the data or with your configuration files. 
 
-[Install](Home#installing) the tf_classification repo if you haven't done so already. 
+[Install](Home#installing) the tf_classification repo if you haven't done so already. `cd` to the tf_classification repo and execute the following command:
+```
+CUDA_VISIBLE_DEVICES=1 python visualize_train_inputs.py \
+--tfrecords $DATASET_DIR/train* \
+--config $EXPERIMENT_DIR/config_train.yaml \
+--text_labels
+```
+
+You should see a matplotlib window open that shows you the original image, and the image after all augmentations have been performed. At this point we want to do a sanity check on the augmentations. We don't want the augmentations to be so aggrevise that they would change the label of the image. For example, if we set the `IMAGE_PROCESSING.RANDOM_CROP_CFG.MIN_AREA` to something small (e.g. 0.1) then there would be a high probability that the bird would not be captured in a random crop. This visualization script is a good tool for playing with the `IMAGE_PROCESSING` configuration settings.
+
+## Download an ImageNet pretrained model
+
+The CUB-200 dataset is not large enough to train 
 
 ## Warm up training
+
+
 
 ## Full training
 
