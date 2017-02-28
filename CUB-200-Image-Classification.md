@@ -91,7 +91,7 @@ NUM_TRAIN_ITERATIONS | 20000 | The maximum number of iterations to execute befor
 BATCH_SIZE | 32 | The number of images to process in one iteration. If you find that your machine is running out of memory then you can make this value smaller (e.g. 16 or 8, etc.). |
 MODEL_NAME | inception_v3 | We are going to use the [Inception V3](http://arxiv.org/abs/1512.00567) architecture as our model. |
 
-I also like to create a file called cmds.txt where I compose the commands for running the different scripts. We'll add commands to this file as we go. 
+I also like to create a file called `cmds.txt` where I compose the commands for running the different scripts. We'll add commands to this file as we go. 
 
 Your experiment directory should now look like:
 * cub_image_experiment/
@@ -120,13 +120,37 @@ You should see a matplotlib window open that shows you the original image, and t
 
 ## Download an ImageNet pretrained model
 
-The CUB-200 dataset is not large enough to train 
+The CUB-200 dataset is not large enough to train the Inception V3 architecture. The model would overfit to the training data and have poor generalization performance. Luckily, there are pretrained networks available. These networks have been trained on the [ImageNet 2012 classification challenge](http://www.image-net.org/challenges/LSVRC/2012/) with 1.2 million images, and their trained weights have been made publicly available. We can download the checkpoint file for the pretrained Inception V3 model:
+```
+$ wget http://download.tensorflow.org/models/inception_v3_2016_08_28.tar.gz
+$ tar -xzf inception_v3_2016_08_28.tar.gz
+```
+
+I'll assume that the path to the checkpoint file is store in the `IMAGENET_PRETRAINED_MODEL` environment variable. For example:
+```
+$ export IMAGENET_PRETRAINED_MODEL=/media/drive3/tensorflow_models/inception_v3.ckpt
+```
 
 ## Warm up training
+Using a pretrained ImageNet model on the CUB-200 dataset requires us to replace the network layer that produces the logits. This is required because that layer is specific to the dataset (and specifically the number of classes in that dataset) that was used to train the model. The rest of the layers can be treated as dataset agnostic. Therefore, to train the model to classify the 200 species of birds, we want to load in all the weights from the pretrained ImageNet model except for the layers that produce the logits (i.e. the final fully connected layers). Those layers we will initialize with random values. 
 
+A training protocol that typically leads to good performance is to first train only those new layers that get initialized with random values, leaving the rest of the weights fixed. Once those new layers have "warmed up" then we will train all of the weights. 
 
+For the first training step we can use the `--checkpoint_exclude_scopes` directive to load in all weights except the final fully connected layers and then use the `--trainable_scopes` directive to only train those new layers. The command looks like:
+```
+CUDA_VISIBLE_DEVICES=0 python train.py \
+--tfrecords $DATASET_DIR/train* \
+--logdir $EXPERIMENT_DIR/logdir/finetune \
+--config $EXPERIMENT_DIR/config_train.yaml \
+--pretrained_model $IMAGENET_PRETRAINED_MODEL \
+--checkpoint_exclude_scopes InceptionV3/Logits InceptionV3/AuxLogits \
+--trainable_scopes InceptionV3/Logits InceptionV3/AuxLogits \
+--learning_rate_decay_type fixed \
+--lr 0.1
+```
 
 ## Full training
+
 
 ## Testing
 
