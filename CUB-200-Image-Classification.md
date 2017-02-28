@@ -116,6 +116,8 @@ CUDA_VISIBLE_DEVICES=1 python visualize_train_inputs.py \
 --text_labels
 ```
 
+TODO: insert screen shot
+
 You should see a matplotlib window open that shows you the original image, and the image after all augmentations have been performed. At this point we want to do a sanity check on the augmentations. We don't want the augmentations to be so aggrevise that they would change the label of the image. For example, if we set the `IMAGE_PROCESSING.RANDOM_CROP_CFG.MIN_AREA` to something small (e.g. 0.1) then there would be a high probability that the bird would not be captured in a random crop. This visualization script is a good tool for playing with the `IMAGE_PROCESSING` configuration settings.
 
 ## Download an ImageNet pretrained model
@@ -138,7 +140,7 @@ A training protocol that typically leads to good performance is to first train o
 
 For the first training step we can use the `--checkpoint_exclude_scopes` directive to load in all weights except the final fully connected layers and then use the `--trainable_scopes` directive to only train those new layers. The command looks like:
 ```
-CUDA_VISIBLE_DEVICES=0 python train.py \
+$ CUDA_VISIBLE_DEVICES=0 python train.py \
 --tfrecords $DATASET_DIR/train* \
 --logdir $EXPERIMENT_DIR/logdir/finetune \
 --config $EXPERIMENT_DIR/config_train.yaml \
@@ -149,9 +151,67 @@ CUDA_VISIBLE_DEVICES=0 python train.py \
 --lr 0.1
 ```
 
+How will we know when the new layers have warmed up? We'll use our validation data and see when performance starts to plateau. Once that happens we can move on the full training. If you have two gpus in your machine then this is very easy to do, we'll just start the test script on the other gpu:
+
+```
+$ CUDA_VISIBLE_DEVICES=1 python test.py \
+--tfrecords $DATASET_DIR/val* \
+--save_dir $EXPERIMENT_DIR/logdir/finetune/val_summaries \
+--checkpoint_path $EXPERIMENT_DIR/logdir/finetune \
+--config $EXPERIMENT_DIR/config_test.yaml \
+--batch_size 20 \
+--batches 50 \
+--eval_interval_secs 300
+```
+
+This will evaluate the latest checkpoint of the model every 300 seconds. If you don't have a second gpu in your machine then you have a few options:
+ * scp the checkpoint files to another machine and run the evaluation script on that machine. Then scp the summary file into the `$EXPERIMENT_DIR/logdir/finetune/val_summaries` directory. 
+ * Similar to the option above, you can set up a nfs and have another machine mount the file system so that it can access the checkpoint files and write the summary files into the `$EXPERIMENT_DIR/logdir/finetune/val_summaries` directory. 
+ * Alternate between training and evaluating on the same machine. This is probably easiest done with a bash script that iterates betweens calling the `train.py` script and the `test.py` script in a while loop. You can use the `--max_number_of_steps` command line option with the `train.py` script to force it to stop after 1k steps (for example). 
+
+We can now turn on TensorBoard and watch the training progress:
+
+```
+$ tensorboard --logdir=$EXPERIMENT_DIR/logdir --port=6006
+```
+
+TODO: Insert tensorboard screen shots
+
+Once our validation performance plateaus, we can move on to the full training phase. 
+
 ## Full training
 
+When doing the full training, 
+
+```
+CUDA_VISIBLE_DEVICES=0 python train.py \
+--tfrecords $DATASET_DIR/train* \
+--logdir $EXPERIMENT_DIR/logdir \
+--config $EXPERIMENT_DIR/config_train.yaml \
+--pretrained_model $EXPERIMENT_DIR/logdir/finetune
+```
+
+```
+CUDA_VISIBLE_DEVICES=1 python test.py \
+--tfrecords $DATASET_DIR/val* \
+--save_dir $EXPERIMENT_DIR/logdir/val_summaries \
+--checkpoint_path $EXPERIMENT_DIR/logdir \
+--config $EXPERIMENT_DIR/config_test.yaml \
+--batch_size 20 \
+--batches 50 \
+--eval_interval_secs 300
+```
 
 ## Testing
+
+```
+CUDA_VISIBLE_DEVICES=1 python test.py \
+--tfrecords $DATASET_DIR/test* \
+--save_dir $EXPERIMENT_DIR/logdir/test_summaries \
+--checkpoint_path $EXPERIMENT_DIR/logdir \
+--config $EXPERIMENT_DIR/config_test.yaml \
+--batch_size 1 \
+--batches 5794
+```
 
 ## Further Reading
