@@ -148,10 +148,12 @@ $ CUDA_VISIBLE_DEVICES=0 python train.py \
 --checkpoint_exclude_scopes InceptionV3/Logits InceptionV3/AuxLogits \
 --trainable_scopes InceptionV3/Logits InceptionV3/AuxLogits \
 --learning_rate_decay_type fixed \
---lr 0.1
+--lr 0.01
 ```
 
-How will we know when the new layers have warmed up? We'll use our validation data and see when performance starts to plateau. Once that happens we can move on the full training. If you have two gpus in your machine then this is very easy to do, we'll just start the test script on the other gpu:
+The config file currently has the `BATCH_SIZE` set to 32. If you have a GPU with a lot of memory in your machine, then you can bump up the `BATCH_SIZE`. You can use the `--batch_size` command line flag to set it rather than change the config file. You typically want to set the batch size as large as possible, up until the point you start seeing "out of memory" warning messages. For example, on a GPU with 12GB of memory, I can set the batch size to 256. 
+
+How will we know when the new layers have warmed up? We'll use our validation data and see when performance starts to plateau. Once that happens we can move on the full training. If you have two GPUs in your machine then this is very easy to do, we'll just start the test script on the other GPU:
 
 ```
 $ CUDA_VISIBLE_DEVICES=1 python test.py \
@@ -181,7 +183,7 @@ Once our validation performance plateaus, we can move on to the full training ph
 
 ## Full training
 
-When doing the full training, 
+To start the full training we'll simply pass the warmed up model in using the `--pretrained_model` flag. We want to load and train all weights, so we don't need to use the `--checkpoint_exclude_scopes` or the `--trainable_scopes` command line flags. 
 
 ```
 CUDA_VISIBLE_DEVICES=0 python train.py \
@@ -190,6 +192,8 @@ CUDA_VISIBLE_DEVICES=0 python train.py \
 --config $EXPERIMENT_DIR/config_train.yaml \
 --pretrained_model $EXPERIMENT_DIR/logdir/finetune
 ```
+
+How will we know when the model is done training? We'll watch the performance on the validation set again. Once performance plateaus, we'll stop the training script. If you see the validation performance start to decrease, then you have let the training script run for too long. 
 
 ```
 CUDA_VISIBLE_DEVICES=1 python test.py \
@@ -202,8 +206,15 @@ CUDA_VISIBLE_DEVICES=1 python test.py \
 --eval_interval_secs 300
 ```
 
+Again, we can monitor the training via TensorBoard:
+
+```
+$ tensorboard --logdir=$EXPERIMENT_DIR/logdir --port=6006
+```
+
 ## Testing
 
+After monitoring the validation performance and using it to stop the training performance we are ready to test the model. We can test by doing:
 ```
 CUDA_VISIBLE_DEVICES=1 python test.py \
 --tfrecords $DATASET_DIR/test* \
@@ -213,5 +224,9 @@ CUDA_VISIBLE_DEVICES=1 python test.py \
 --batch_size 1 \
 --batches 5794
 ```
+
+We want to test the model against all of the images, so we set the batch size to 1 and the number of batches to 5794. The number 5794 does not have convenient factors, hence the batch size of 1. This command will print out the test accuracy to the command line and will save the summaries to the `$EXPERIMENT_DIR/logdir/test_summaries` directory. 
+
+With this we are done!
 
 ## Further Reading
