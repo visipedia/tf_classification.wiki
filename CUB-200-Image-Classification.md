@@ -1,4 +1,6 @@
-In this tutorial we are going to train a classification model using the CUB-200-2011 dataset. This dataset contains 200 species of birds, each with roughly 30 training images and 30 testing images, and has become a staple for testing new ideas for fine-grained visual classification. 
+In this tutorial we are going to train a classification model using the [CUB-200-2011 dataset](http://www.vision.caltech.edu/visipedia/CUB-200-2011.html). This dataset contains 200 species of birds, each with roughly 30 training images and 30 testing images, and has become a staple for testing new ideas for fine-grained visual classification. 
+
+A few research papers claim that they can get over 80% accuracy on this dataset using only the images, no bounding boxes or parts are needed. [Jaderberg et al.](https://arxiv.org/abs/1506.02025) claim that they can acheive 82.3% with the Inception-V3 architecture and [Krause et al.](https://arxiv.org/abs/1511.06789) claim that they can get 84.4% accuracy with the same architecture. In this tutorial we'll see if we can reproduce these numbers.  
 
 ## Download the dataset
 
@@ -17,24 +19,27 @@ $ cd ~/code
 $ git clone https://github.com/visipedia/tfrecords.git
 ```
 
-Before we can call the `create()` method in the [create_tfrecords.py](https://github.com/visipedia/tfrecords/tree/master/create_tfrecords.py) we will need to format the CUB data. You can find a script for doing this formatting [here](https://gist.github.com/gvanhorn38/e7f0c1f721bed98e5a837ae6f4b77369). Fire up an ipython terminal and `%cpaste` that script into the terminal. Now we can format the CUB dataset:
+Before we can call the `create()` method in [create_tfrecords.py](https://github.com/visipedia/tfrecords/tree/master/create_tfrecords.py) we will need to format the CUB data. You can find a script for doing this formatting [here](https://gist.github.com/gvanhorn38/e7f0c1f721bed98e5a837ae6f4b77369). Fire up an ipython terminal and `%cpaste` that script into the terminal. Now we can format the CUB dataset:
 ```python
-# Change these paths to match where you downloaded the CUB dataset 
+# make sure you have %cpasted the script
+
+# Change these paths to match the location of the CUB dataset on your machine 
 cub_dataset_dir = "/media/drive2/datasets/CUB_200_2011"
 cub_image_dir = "/media/drive2/datasets/CUB_200_2011/images"
 
 # we need to create a file containing the size of each image in the dataset. 
 # you only need to do this once. scipy is required for this method. 
 # Alternatively, you can create this file yourself. 
-# Each line should have <image_id> <width> <height>
+# Each line of the file should have <image_id> <width> <height>
 create_image_sizes_file(cub_dataset_dir, cub_image_dir)
 
+# Now we can create the datasets
 train, test = format_dataset(cub_dataset_dir, cub_image_dir)
-train, val = create_validation_split(train, images_per_class=5, shuffle=True)
+train, val = create_validation_split(train, images_per_class=3, shuffle=True)
 ```
 We have created three arrays holding train, validation and test data. The number of elements in each array should be:
- * Number of train images: 4994
- * Number of validation images: 1000
+ * Number of train images: 5394
+ * Number of validation images: 600
  * Number of test images: 5794
 
 We can now pass these arrays to the `create()` method:
@@ -42,7 +47,7 @@ We can now pass these arrays to the `create()` method:
 from create_tfrecords import create
 
 # Change this path
-dataset_dir = "/media/drive2/tensorflow_datasets/cub/with_1k_val_split/"
+dataset_dir = "/media/drive2/tensorflow_datasets/cub/with_600_val_split/"
 
 train_errors = create(dataset=train, dataset_name="train", output_directory=dataset_dir,
                       num_shards=10, num_threads=2, shuffle=True)
@@ -58,7 +63,7 @@ We now have a dataset directory containing tfrecord files prefixed with either `
 
 I'll assume that the path to the dataset directory is stored in the `DATASET_DIR` environment variable for the rest of the tutorial. For example:
 ```
-$ export DATASET_DIR=/media/drive2/tensorflow_datasets/cub/with_1k_val_split
+$ export DATASET_DIR=/media/drive2/tensorflow_datasets/cub/with_600_val_split
 ``` 
 
 ## Experiment Directory
@@ -86,7 +91,7 @@ The train configuration file can be found [here](https://gist.github.com/gvanhor
 | Config Name | Value | Description |
 :----:|:----:|------------|
 NUM_CLASSES | 200 | The number of classes (i.e. bird species) in the CUB dataset. |
-NUM_TRAIN_EXAMPLES | 4994 | The number of training images in our training tfrecords. We need to know this number so that we can calculate how many iterations (i.e. batches) it takes to go through all of them. |
+NUM_TRAIN_EXAMPLES | 5394 | The number of training images in our training tfrecords. We need to know this number so that we can calculate how many iterations (i.e. batches) it takes to go through all of them. |
 NUM_TRAIN_ITERATIONS | 20000 | The maximum number of iterations to execute before stopping. |
 BATCH_SIZE | 32 | The number of images to process in one iteration. If you find that your machine is running out of memory then you can make this value smaller (e.g. 16 or 8, etc.). |
 MODEL_NAME | inception_v3 | We are going to use the [Inception V3](http://arxiv.org/abs/1512.00567) architecture as our model. |
@@ -118,7 +123,9 @@ CUDA_VISIBLE_DEVICES=1 python visualize_train_inputs.py \
 
 TODO: insert screen shot
 
-You should see a matplotlib window open that shows you the original image, and the image after all augmentations have been performed. At this point we want to do a sanity check on the augmentations. We don't want the augmentations to be so aggrevise that they would change the label of the image. For example, if we set the `IMAGE_PROCESSING.RANDOM_CROP_CFG.MIN_AREA` to something small (e.g. 0.1) then there would be a high probability that the bird would not be captured in a random crop. This visualization script is a good tool for playing with the `IMAGE_PROCESSING` configuration settings.
+You should see a matplotlib window open that shows you the original image, and the image after all augmentations have been performed. At this point we want to do a sanity check on the augmentations. Typically we don't want the augmentations to be so aggressive that they change the label of the image. For example, when doing a random crop of the image with certain parameter settings, it is possible that the crop does not contain any part of the bird, it could just contain a patch of sky. You can adjust the parameters of the augmentations until you are satisfied with the resulting visualizations. 
+
+With that said, I have seen better performance on the CUB-200 dataset when I allow more aggressive augmentations. For example, setting the `IMAGE_PROCESSING.RANDOM_CROP_CFG.MIN_AREA` to 0.1 rather than 0.6 achieves higher test time accuracy. A possible explanation for this is that the small background crops act as another source of regularization, encouraging the model to ignore these regions and focus more on the bird. However, this deserves a more thorough analysis.  
 
 ## Download an ImageNet pretrained model
 
@@ -134,11 +141,11 @@ $ export IMAGENET_PRETRAINED_MODEL=/media/drive3/tensorflow_models/inception_v3.
 ```
 
 ## Warm up training
-Using a pretrained ImageNet model on the CUB-200 dataset requires us to replace the network layer that produces the logits. This is required because that layer is specific to the dataset (and specifically the number of classes in that dataset) that was used to train the model. The rest of the layers can be treated as dataset agnostic. Therefore, to train the model to classify the 200 species of birds, we want to load in all the weights from the pretrained ImageNet model except for the layers that produce the logits (i.e. the final fully connected layers). Those layers we will initialize with random values. 
+Using a pretrained ImageNet model on the CUB-200 dataset requires us to replace the final classification layer. This is required because that layer is specific to the dataset (and specifically the number of classes in that dataset) that was used to train the model. The rest of the layers can be treated as dataset agnostic. Therefore, to train the model to classify the 200 species of birds, we want to load in all the weights from the pretrained ImageNet model except for the weights corresponding to the final classification layer. Those weights will be initialized with random values. 
 
-A training protocol that typically leads to good performance is to first train only those new layers that get initialized with random values, leaving the rest of the weights fixed. Once those new layers have "warmed up" then we will train all of the weights. 
+A training protocol that typically leads to good performance is to first train only those new layers that get initialized with random values, leaving the rest of the weights fixed. Once those new layers have "warmed up" then we will train all of the weights together. However, this "warm up" step is not necessary and we could just train all of the weights together from the get go. 
 
-For the first training step we can use the `--checkpoint_exclude_scopes` directive to load in all weights except the final fully connected layers and then use the `--trainable_scopes` directive to only train those new layers. The command looks like:
+For the "warm up" training step we can use the `--checkpoint_exclude_scopes` directive to load in all weights except the final fully connected layers and then use the `--trainable_scopes` directive to only train those new layers. The command looks like:
 ```
 $ CUDA_VISIBLE_DEVICES=0 python train.py \
 --tfrecords $DATASET_DIR/train* \
@@ -151,9 +158,9 @@ $ CUDA_VISIBLE_DEVICES=0 python train.py \
 --lr 0.01
 ```
 
-The config file currently has the `BATCH_SIZE` set to 32. If you have a GPU with a lot of memory in your machine, then you can bump up the `BATCH_SIZE`. You can use the `--batch_size` command line flag to set it rather than change the config file. You typically want to set the batch size as large as possible, up until the point you start seeing "out of memory" warning messages. For example, on a GPU with 12GB of memory, I can set the batch size to 256. 
+The `CUDA_VISIBLE_DEVICES=0` bit specifies that this process should only use the GPU with id 0. This prevents TensorFlow from taking over all of the GPUs on the machine.
 
-How will we know when the new layers have warmed up? We'll use our validation data and see when performance starts to plateau. Once that happens we can move on the full training. If you have two GPUs in your machine then this is very easy to do, we'll just start the test script on the other GPU:
+How will we know when the new layers have warmed up? We'll use our validation data and see when performance starts to plateau. Once that happens we can move on to the full training. If you have two GPUs in your machine then this is very easy to do, we'll just start the test script on the other GPU:
 
 ```
 $ CUDA_VISIBLE_DEVICES=1 python test.py \
@@ -162,11 +169,11 @@ $ CUDA_VISIBLE_DEVICES=1 python test.py \
 --checkpoint_path $EXPERIMENT_DIR/logdir/finetune \
 --config $EXPERIMENT_DIR/config_test.yaml \
 --batch_size 20 \
---batches 50 \
+--batches 30 \
 --eval_interval_secs 300
 ```
 
-This will evaluate the latest checkpoint of the model every 300 seconds. If you don't have a second gpu in your machine then you have a few options:
+This will evaluate the latest checkpoint of the model every 300 seconds. If you don't have a second GPU in your machine then you have a few options:
  * scp the checkpoint files to another machine and run the evaluation script on that machine. Then scp the summary file into the `$EXPERIMENT_DIR/logdir/finetune/val_summaries` directory. 
  * Similar to the option above, you can set up a nfs and have another machine mount the file system so that it can access the checkpoint files and write the summary files into the `$EXPERIMENT_DIR/logdir/finetune/val_summaries` directory. 
  * Alternate between training and evaluating on the same machine. This is probably easiest done with a bash script that iterates betweens calling the `train.py` script and the `test.py` script in a while loop. You can use the `--max_number_of_steps` command line option with the `train.py` script to force it to stop after 1k steps (for example). 
@@ -228,5 +235,9 @@ CUDA_VISIBLE_DEVICES=1 python test.py \
 We want to test the model against all of the images, so we set the batch size to 1 and the number of batches to 5794. The number 5794 does not have convenient factors, hence the batch size of 1. This command will print out the test accuracy to the command line and will save the summaries to the `$EXPERIMENT_DIR/logdir/test_summaries` directory. 
 
 With this we are done!
+
+## Knobs and Buttons: Playing with the Hyper-parameters
+
+The config file currently has the `BATCH_SIZE` set to 32. This seems to be the standard batch size for these larger classification networks. If you have a GPU with a lot of memory in your machine, then you can experiment with increasing the `BATCH_SIZE`. You can use the `--batch_size` command line flag to set it rather than change the config file. You typically want to set the batch size as large as possible, up until the point you start seeing "out of memory" warning messages. For example, on a GPU with 12GB of memory, I can set the batch size to 256. 
 
 ## Further Reading
