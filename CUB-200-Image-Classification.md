@@ -1,6 +1,6 @@
 In this tutorial we are going to train a classification model using the [CUB-200-2011 dataset](http://www.vision.caltech.edu/visipedia/CUB-200-2011.html). This dataset contains 200 species of birds, each with roughly 30 training images and 30 testing images, and has become a staple for testing new ideas for fine-grained visual classification. 
 
-A few research papers claim that they can get over 80% accuracy on this dataset using only the images, no bounding boxes or parts are needed. [Jaderberg et al.](https://arxiv.org/abs/1506.02025) claim that they can acheive 82.3% with the Inception-V3 architecture and [Krause et al.](https://arxiv.org/abs/1511.06789) claim that they can get 84.4% accuracy with the same architecture. In this tutorial we'll see if we can reproduce these numbers.  
+A few research papers claim that they can get over 80% accuracy on this dataset using only the images, no bounding boxes or parts are needed. [Jaderberg et al.](https://arxiv.org/abs/1506.02025) claim that they can acheive 82.3% with the Inception-V2 architecture and [Krause et al.](https://arxiv.org/abs/1511.06789) claim that they can get 84.4% accuracy with the Inception-V3 architecture. In this tutorial we'll see if we can also get into the 80s.  
 
 ## Download the dataset
 
@@ -238,6 +238,8 @@ With this we are done!
 
 ## Knobs and Buttons: Playing with the Hyper-parameters
 
-The config file currently has the `BATCH_SIZE` set to 32. This seems to be the standard batch size for these larger classification networks. If you have a GPU with a lot of memory in your machine, then you can experiment with increasing the `BATCH_SIZE`. You can use the `--batch_size` command line flag to set it rather than change the config file. You typically want to set the batch size as large as possible, up until the point you start seeing "out of memory" warning messages. For example, on a GPU with 12GB of memory, I can set the batch size to 256. 
+The config file currently has the `BATCH_SIZE` set to 32. This seems to be the standard batch size for these larger classification networks. If you have a GPU with a lot of memory in your machine, then you can experiment with increasing the `BATCH_SIZE`. You can use the `--batch_size` command line flag to set it rather than change the config file. There is a balance between the size of the batch and the time it takes to run one training step. A larger batch size will take more time to process, but you *may* get a better trajectory to a minima. 
+
+TODO: discuss learning rate, batch norm decay, etc. 
 
 ## Further Reading
