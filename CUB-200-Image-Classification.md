@@ -1,6 +1,6 @@
 In this tutorial we are going to train a classification model using the [CUB-200-2011 dataset](http://www.vision.caltech.edu/visipedia/CUB-200-2011.html). This dataset contains 200 species of birds, each with roughly 30 training images and 30 testing images, and has become a staple for testing new ideas for fine-grained visual classification. 
 
-A few research papers claim that they can get over 80% accuracy on this dataset using only the images, no bounding boxes or parts are needed. [Jaderberg et al.](https://arxiv.org/abs/1506.02025) claim that they can acheive 82.3% with the Inception-V2 architecture and [Krause et al.](https://arxiv.org/abs/1511.06789) claim that they can get 84.4% accuracy with the Inception-V3 architecture. In this tutorial we'll see if we can also get into the 80s.  
+A few research papers claim that they can get over 80% accuracy on this dataset using only the images, no bounding boxes or parts are needed. [Jaderberg et al.](https://arxiv.org/abs/1506.02025) claim that they can acheive 82.3% with the Inception-V2 architecture and [Krause et al.](https://arxiv.org/abs/1511.06789) claim that they can get 84.4% accuracy with the Inception-V3 architecture. In this tutorial we'll see if we can reproduce the 84.4% accuracy.   
 
 ## Download the dataset
 
@@ -35,7 +35,7 @@ create_image_sizes_file(cub_dataset_dir, cub_image_dir)
 
 # Now we can create the datasets
 train, test = format_dataset(cub_dataset_dir, cub_image_dir)
-train, val = create_validation_split(train, images_per_class=3, shuffle=True)
+train, val = create_validation_split(train, fraction_per_class=0.1, shuffle=True)
 ```
 We have created three arrays holding train, validation and test data. The number of elements in each array should be:
  * Number of train images: 5394
@@ -59,7 +59,7 @@ test_errors = create(dataset=test, dataset_name="test", output_directory=dataset
                      num_shards=10, num_threads=2, shuffle=True)
 ```
 
-We now have a dataset directory containing tfrecord files prefixed with either `train`, `val` or `test` that we can use to train and test a model. 
+We now have a dataset directory containing tfrecord files prefixed with either `train`, `val` or `test` that we can use to train and test a model. The CUB-200 dataset does not come with a standard validation set, so we took 10% of the train data and created a validation set.
 
 I'll assume that the path to the dataset directory is stored in the `DATASET_DIR` environment variable for the rest of the tutorial. For example:
 ```
