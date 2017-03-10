@@ -173,29 +173,30 @@ $ CUDA_VISIBLE_DEVICES=1 python test.py \
 --eval_interval_secs 180
 ```
 
-This will evaluate the latest checkpoint of the model every 180 seconds. Note how `--batch_size` * `--batches` equals 600. This means will evaluate all of the images in the validation set each time.
+This will evaluate the latest checkpoint of the model every 180 seconds. This matches the frequency of training script saving the model, which is set with `SAVE_INTERVAL_SECS` in the training configuration file. Note how `(--batch_size * --batches) = 600`. This means will evaluate all of the images in the validation set each time.
 
 If you don't have a second GPU in your machine then you have a few options:
  * scp the checkpoint files to another machine and run the evaluation script on that machine. Then scp the summary file into the `$EXPERIMENT_DIR/logdir/finetune/val_summaries` directory. 
  * Similar to the option above, you can set up a nfs and have another machine mount the file system so that it can access the checkpoint files and write the summary files into the `$EXPERIMENT_DIR/logdir/finetune/val_summaries` directory. 
- * Alternate between training and evaluating on the same machine. This is probably easiest done with a bash script that iterates betweens calling the `train.py` script and the `test.py` script in a while loop. You can use the `--max_number_of_steps` command line option with the `train.py` script to force it to stop after 1k steps (for example). 
+ * Alternate between training and evaluating on the same machine. This is probably easiest done with a bash script that iterates betweens calling the `train.py` script and the `test.py` script in a while loop. You can use the `--max_number_of_steps` command line option with the `train.py` script to force it to stop after X steps. 
 
-We can now turn on TensorBoard and watch the training progress:
+We can now turn on [TensorBoard](https://github.com/tensorflow/tensorflow/tree/master/tensorflow/tensorboard) and watch the training progress:
 
 ```
 $ tensorboard --logdir=$EXPERIMENT_DIR/logdir --port=6006
 ```
 
+Here is a screen shot from TensorBoard of the warm up training session: 
 TODO: Insert tensorboard screen shots
 
 Once our validation performance plateaus, we can move on to the full training phase. 
 
 ## Full training
 
-To start the full training we'll simply pass the warmed up model in using the `--pretrained_model` flag. We want to load and train all weights, so we don't need to use the `--checkpoint_exclude_scopes` or the `--trainable_scopes` command line flags. 
+To start the full training we'll simply load in the the warmed up model using the `--pretrained_model` flag. We want to load and train all weights, so we don't need to use the `--checkpoint_exclude_scopes` or the `--trainable_scopes` command line flags. 
 
 ```
-CUDA_VISIBLE_DEVICES=0 python train.py \
+$ CUDA_VISIBLE_DEVICES=0 python train.py \
 --tfrecords $DATASET_DIR/train* \
 --logdir $EXPERIMENT_DIR/logdir \
 --config $EXPERIMENT_DIR/config_train.yaml \
@@ -205,14 +206,14 @@ CUDA_VISIBLE_DEVICES=0 python train.py \
 How will we know when the model is done training? We'll watch the performance on the validation set again. Once performance plateaus, we'll stop the training script. If you see the validation performance start to decrease, then you have let the training script run for too long. 
 
 ```
-CUDA_VISIBLE_DEVICES=1 python test.py \
+$ CUDA_VISIBLE_DEVICES=1 python test.py \
 --tfrecords $DATASET_DIR/val* \
 --save_dir $EXPERIMENT_DIR/logdir/val_summaries \
 --checkpoint_path $EXPERIMENT_DIR/logdir \
 --config $EXPERIMENT_DIR/config_test.yaml \
 --batch_size 20 \
---batches 50 \
---eval_interval_secs 300
+--batches 30 \
+--eval_interval_secs 180
 ```
 
 Again, we can monitor the training via TensorBoard:
@@ -221,11 +222,15 @@ Again, we can monitor the training via TensorBoard:
 $ tensorboard --logdir=$EXPERIMENT_DIR/logdir --port=6006
 ```
 
+Here is a screen shot from TensorBoard of the full training session: 
+TODO: Insert tensorboard screen shots
+
+
 ## Testing
 
 After monitoring the validation performance and using it to stop the training performance we are ready to test the model. We can test by doing:
 ```
-CUDA_VISIBLE_DEVICES=1 python test.py \
+$ CUDA_VISIBLE_DEVICES=1 python test.py \
 --tfrecords $DATASET_DIR/test* \
 --save_dir $EXPERIMENT_DIR/logdir/test_summaries \
 --checkpoint_path $EXPERIMENT_DIR/logdir \
@@ -242,6 +247,6 @@ With this we are done!
 
 The config file currently has the `BATCH_SIZE` set to 32. This seems to be the standard batch size for these larger classification networks. If you have a GPU with a lot of memory in your machine, then you can experiment with increasing the `BATCH_SIZE`. You can use the `--batch_size` command line flag to set it rather than change the config file. There is a balance between the size of the batch and the time it takes to run one training step. A larger batch size will take more time to process, but you *may* get a better trajectory to a minima. 
 
-TODO: discuss learning rate, batch norm decay, etc. 
+TODO: discuss learning rate, learning rate decay, batch norm decay, etc. 
 
 ## Further Reading
