@@ -187,9 +187,10 @@ $ tensorboard --logdir=$EXPERIMENT_DIR/logdir --port=6006
 ```
 
 Here is a screen shot from TensorBoard of the warm up training session: 
+
 ![TensorBoard Warm up Training](https://www.dropbox.com/s/iuyppv6ksby0bxy/tf_classification_warmup_tensorboard.png?dl=1)
 
-Once our validation performance plateaus, we can move on to the full training phase. I stopped the training script after 6,174 iterations. My validation accuracy was at 63.67%.
+Once our validation performance plateaus, we can move on to the full training phase. I stopped the training script after 6,174 iterations. My validation accuracy was at 63.67%. I could have been a little more patient and waited to see if the validation accuracy increased with more time. However I don't think its necessary for the new weights to be "perfect" at this point. We just want to get them pointed in the right direction.
 
 ## Full training
 
