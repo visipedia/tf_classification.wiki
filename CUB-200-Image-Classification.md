@@ -1,6 +1,6 @@
 In this tutorial we are going to train a classification model using the [CUB-200-2011 dataset](http://www.vision.caltech.edu/visipedia/CUB-200-2011.html). This dataset contains 200 species of birds, each with roughly 30 training images and 30 testing images, and has become a staple for testing new ideas for fine-grained visual classification. 
 
-A few research papers claim that they can get over 80% accuracy on this dataset using only the images, no bounding boxes or parts are needed. [Jaderberg et al.](https://arxiv.org/abs/1506.02025) claim that they can acheive 82.3% with the Inception-V2 architecture and [Krause et al.](https://arxiv.org/abs/1511.06789) claim that they can get 84.4% accuracy with the Inception-V3 architecture. In this tutorial we'll see if we can reproduce the 84.4% accuracy.   
+A few research papers claim that they can get over 80% accuracy on this dataset using only the images, no bounding boxes or parts are needed. [Jaderberg et al.](https://arxiv.org/abs/1506.02025) claim that they can acheive 82.3% with the Inception-V2 architecture and [Krause et al.](https://arxiv.org/abs/1511.06789) claim that they can get 84.4% accuracy with the Inception-V3 architecture. In this tutorial we'll use the Inception-V3 architecture and see if we can reproduce the 84.4% accuracy.   
 
 ## Download the dataset
 
@@ -187,9 +187,9 @@ $ tensorboard --logdir=$EXPERIMENT_DIR/logdir --port=6006
 ```
 
 Here is a screen shot from TensorBoard of the warm up training session: 
-TODO: Insert tensorboard screen shots
+![TensorBoard Warm up Training](https://www.dropbox.com/s/iuyppv6ksby0bxy/tf_classification_warmup_tensorboard.png?dl=1)
 
-Once our validation performance plateaus, we can move on to the full training phase. 
+Once our validation performance plateaus, we can move on to the full training phase. I stopped the training script after 6,174 iterations. My validation accuracy was at 63.67%.
 
 ## Full training
 
