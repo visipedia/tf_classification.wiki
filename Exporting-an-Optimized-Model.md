@@ -4,7 +4,7 @@ You'll typically want to use an "optimized" model in production. These models ca
  * remove all training specific nodes in the graph
  * remove batch normalization operations by folding them into the convolutions. 
 
-These models are easy to load on a mobile device or on a server. You can simple load in the graph protocol buffer and perform the inference. If you want to use [TensorFlow Serving](https://www.tensorflow.org/deploy/tfserve) on your production servers, check out the wiki on exporting for TensorFlow Serving [here](). 
+These models are easy to load on a mobile device or on a server. You can simple load in the graph protocol buffer and perform the inference. If you want to use [TensorFlow Serving](https://www.tensorflow.org/deploy/tfserve) on your production servers, check out the wiki on exporting for TensorFlow Serving [here](https://github.com/visipedia/tf_classification/wiki/Exporting-for-TensorFlow-Serving). 
 
 To export your trained model, you can do the following:
 ```
