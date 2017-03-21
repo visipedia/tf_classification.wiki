@@ -1,4 +1,4 @@
-You'll typically want to use an "optimized" model in production. By optimized, I am referring to a model that is stripped to the bare components needed for inference. The [export.py](https://github.com/visipedia/tf_classification/blob/master/export.py) script will do the following:
+You'll typically want to use an "optimized" model in production. These models can be used on mobile phones, or on your own computers / servers. By optimized, I am referring to a model that is stripped to the bare components needed for inference. The [export.py](https://github.com/visipedia/tf_classification/blob/master/export.py) script will do the following:
  * converts all variables to constants
  * strip unused nodes in the graph
  * remove all training specific nodes in the graph
