@@ -57,7 +57,7 @@ output_tensor = output_op.outputs[0]
 image = imread('/Users/GVH/Desktop/cropped_panda.jpg')
 image = imresize(image, [299, 299])
 image = image.astype(np.float32)
-image = (image - 128.) / 128.
+image = ((image / 255.)  - 0.5) * 2.
 image = image.ravel()
 images = np.expand_dims(image, 0)
     
